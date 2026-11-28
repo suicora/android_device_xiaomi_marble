@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: Apache-2.0
+# Suicora marble device.mk. DRAFT, never built. Minimal by design: hardware compatibility only.
+# Reference: MIRACLO-Project/android_device_xiaomi_marble@61e96181d1 (Apache-2.0). No performance
+# properties, no extra apps, no stock camera, no features are carried over.
+$(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
+
+PRODUCT_SHIPPING_API_LEVEL := 33
+PRODUCT_EXTRA_VNDK_VERSIONS := 32
+PRODUCT_USE_DYNAMIC_PARTITIONS := true
+PRODUCT_BUILD_SUPER_PARTITION := true
+PRODUCT_BUILD_VENDOR_BOOT_IMAGE := false
+PRODUCT_AAPT_CONFIG := normal
+PRODUCT_AAPT_PREF_CONFIG := xxhdpi
+PRODUCT_CHARACTERISTICS := nosdcard
+
+# A/B updates
+PRODUCT_PACKAGES += checkpoint_gc otapreopt_script update_engine update_engine_sideload update_verifier
+AB_OTA_POSTINSTALL_CONFIG += \
+    RUN_POSTINSTALL_system=true \
+    POSTINSTALL_PATH_system=system/bin/otapreopt_script \
+    FILESYSTEM_TYPE_system=erofs \
+    POSTINSTALL_OPTIONAL_system=true
+PRODUCT_PACKAGES_DEBUG += update_engine_client
+
+# Qualcomm telephony: system side of the stock vendor's radio and IMS (5G, VoLTE, VoWiFi).
+# Sources: CLO vendor/codeaurora/commonsys/telephony (pinned in the manifest); the apps and libs
+# are imported unchanged from the stock firmware by fetch-stock.sh (see Android.bp).
+PRODUCT_PACKAGES += \
+    extphonelib extphonelib.xml ims-ext-common ims_ext_common.xml \
+    qti-telephony-hidl-wrapper qti_telephony_hidl_wrapper.xml qti-telephony-utils qti_telephony_utils.xml \
+    QtiTelephonyService vendor.qti.hardware.radio.am@1.0 \
+    QtiTelephony QtiIms qcrilhook qcrilhook.xml \
+    telephony_system-ext_privapp-permissions-qti.xml qti_telephony_system_packages_config.xml \
+    libimsmedia_jni
+
+# Device overlays (display cutout/corner radius, IMS packages, hotspot capabilities)
+PRODUCT_PACKAGES += MarbleFrameworksOverlay MarbleTelephonyOverlay MarbleWifiOverlay
+
+# Indian model (marblein) has no NFC/eSE chip: mark the features unavailable on that SKU.
+PRODUCT_PACKAGES += suicora-no-nfc-marblein
+
+# Device init fixes (Indian-model NFC/eSE HAL crash loops)
+PRODUCT_COPY_FILES += \
+    device/xiaomi/marble/init/init.marble.suicora.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.marble.suicora.rc
+
+# Stock GKI boot image is used unmodified for the first boot (BoardConfig.mk, BOARD_PREBUILT_BOOTIMAGE)

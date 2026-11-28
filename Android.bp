@@ -1,0 +1,179 @@
+//
+// SPDX-FileCopyrightText: MIRACLO
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// Qualcomm system components taken unchanged from the stock firmware by
+// fetch-stock.sh (stock/ is not kept in git).
+
+// Qualcomm's telephony service. Among other things it is the system-side
+// client of the vendor's call audio HAL (vendor.qti.hardware.radio.am), which
+// switches the audio path for voice calls. Signed with the platform key so it
+// runs in Qualcomm's vendor_qtelephony domain.
+android_app_import {
+    name: "QtiTelephonyService",
+    apk: "stock/system_ext/app/QtiTelephonyService/QtiTelephonyService.apk",
+    certificate: "platform",
+    system_ext_specific: true,
+    uses_libs: ["qti-telephony-hidl-wrapper"],
+    dex_preopt: {
+        enabled: false,
+    },
+    required: [
+        "qti-telephony-hidl-wrapper",
+        "qti_telephony_hidl_wrapper.xml",
+    ],
+}
+
+// HIDL interface library for the call audio HAL.
+cc_prebuilt_library_shared {
+    name: "vendor.qti.hardware.radio.am@1.0",
+    system_ext_specific: true,
+    compile_multilib: "both",
+    check_elf_files: false,
+    strip: {
+        none: true,
+    },
+    target: {
+        android_arm64: {
+            srcs: ["stock/system_ext/lib64/vendor.qti.hardware.radio.am@1.0.so"],
+        },
+        android_arm: {
+            srcs: ["stock/system_ext/lib/vendor.qti.hardware.radio.am@1.0.so"],
+        },
+    },
+}
+
+// ---------------------------------------------------------------------------
+// 5G and VoLTE: the system side of Qualcomm's telephony stack. The stock vendor
+// has the radio (IQtiRadio) and IMS (IImsRadio) services for both SIMs; these
+// are the system apps that drive them. QtiTelephony (com.qti.phone) sets the 5G
+// mode of each SIM (NSA and SA); ims (org.codeaurora.ims) is the IMS service for
+// VoLTE and VoNR. CLO has no source for them, so they come from the stock
+// firmware (fetch-stock.sh) and are re-signed with the platform key.
+
+android_app_import {
+    name: "QtiTelephony",
+    apk: "stock/system_ext/priv-app/QtiTelephony/QtiTelephony.apk",
+    certificate: "platform",
+    privileged: true,
+    system_ext_specific: true,
+    enforce_uses_libs: false,
+    dex_preopt: {
+        enabled: false,
+    },
+    required: [
+        "extphonelib",
+        "extphonelib.xml",
+        "qcrilhook",
+        "qcrilhook.xml",
+        "qti-telephony-hidl-wrapper",
+        "qti_telephony_hidl_wrapper.xml",
+        "qti-telephony-utils",
+        "qti_telephony_utils.xml",
+        "telephony_system-ext_privapp-permissions-qti.xml",
+        "qti_telephony_system_packages_config.xml",
+    ],
+}
+
+android_app_import {
+    name: "QtiIms",
+    apk: "stock/system_ext/priv-app/ims/ims.apk",
+    certificate: "platform",
+    privileged: true,
+    system_ext_specific: true,
+    enforce_uses_libs: false,
+    dex_preopt: {
+        enabled: false,
+    },
+    required: [
+        "ims-ext-common",
+        "ims_ext_common.xml",
+        "qti-telephony-hidl-wrapper",
+        "qti_telephony_hidl_wrapper.xml",
+        "qti-telephony-utils",
+        "qti_telephony_utils.xml",
+        "telephony_system-ext_privapp-permissions-qti.xml",
+    ],
+}
+
+// com.qualcomm.qcrilhook, needed by QtiTelephony.
+dex_import {
+    name: "qcrilhook",
+    jars: ["stock/system_ext/framework/qcrilhook.jar"],
+    system_ext_specific: true,
+}
+
+prebuilt_etc {
+    name: "qcrilhook.xml",
+    src: "stock/system_ext/etc/permissions/qcrilhook.xml",
+    sub_dir: "permissions",
+    system_ext_specific: true,
+}
+
+prebuilt_etc {
+    name: "telephony_system-ext_privapp-permissions-qti.xml",
+    src: "stock/system_ext/etc/permissions/telephony_system-ext_privapp-permissions-qti.xml",
+    sub_dir: "permissions",
+    system_ext_specific: true,
+}
+
+prebuilt_etc {
+    name: "qti_telephony_system_packages_config.xml",
+    src: "stock/system_ext/etc/sysconfig/qti_telephony_system_packages_config.xml",
+    sub_dir: "sysconfig",
+    system_ext_specific: true,
+}
+
+// Tells the framework and the phone app that org.codeaurora.ims is the IMS
+// service, and that this device supports VoLTE, video calling and Wi-Fi calling
+// (each carrier still decides through its carrier config).
+runtime_resource_overlay {
+    name: "MarbleFrameworksOverlay",
+    resource_dirs: ["overlay/MarbleFrameworks/res"],
+    manifest: "overlay/MarbleFrameworks/AndroidManifest.xml",
+    product_specific: true,
+    sdk_version: "current",
+}
+
+// MIRACLO status bar icon styles now live in vendor/miraclo/overlay (MiraIcons*), shared by all
+// MIRACLO devices; they target Android's own Wi-Fi and signal icons.
+
+runtime_resource_overlay {
+    name: "MarbleTelephonyOverlay",
+    resource_dirs: ["overlay/MarbleTelephony/res"],
+    manifest: "overlay/MarbleTelephony/AndroidManifest.xml",
+    product_specific: true,
+    sdk_version: "current",
+}
+
+// The stock IMS app (QtiIms) loads these two JNI libraries from /system_ext/lib64;
+// without them it crashes at start and VoLTE never registers.
+cc_prebuilt_library_shared {
+    name: "libimsmedia_jni",
+    srcs: ["stock/system_ext/lib64/libimsmedia_jni.so"],
+    system_ext_specific: true,
+    compile_multilib: "64",
+    check_elf_files: false,
+    strip: {
+        none: true,
+    },
+}
+
+// The Indian model (sku marblein) has no NFC chip: NFC is marked unavailable there only.
+prebuilt_etc {
+    name: "suicora-no-nfc-marblein",
+    src: "configs/sku_marblein/suicora-no-nfc.xml",
+    filename: "suicora-no-nfc.xml",
+    sub_dir: "permissions/sku_marblein",
+    product_specific: true,
+}
+
+// Hotspot: WPA3 (SAE), Wi-Fi 6, 5 GHz and automatic channel selection.
+runtime_resource_overlay {
+    name: "MarbleWifiOverlay",
+    resource_dirs: ["overlay/MarbleWifi/res"],
+    manifest: "overlay/MarbleWifi/AndroidManifest.xml",
+    product_specific: true,
+    sdk_version: "current",
+}
