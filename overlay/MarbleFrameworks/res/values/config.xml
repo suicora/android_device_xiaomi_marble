@@ -277,5 +277,10 @@
 
     <!-- Default peak refresh rate of the stock firmware (its framework overlay sets 60). The Smooth display switch
          (MarbleSettingsOverlay) raises it to the highest supported mode. -->
+    <!-- AOSP defaults config_defaultRefreshRate to 60. DisplayModeDirector turns it into a lowest-priority
+         render-frame-rate cap (PRIORITY_DEFAULT_RENDER_FRAME_RATE, max 60) that the Smooth display switch
+         (peak votes) cannot lift: SurfaceFlinger showed primaryRanges render=[0,60] with peak_refresh_rate=Infinity.
+         0 lets the peak setting alone decide, as in the proven marble trees. Off -> peak 60 (stock), on -> up to 120. -->
+    <integer name="config_defaultRefreshRate">0</integer>
     <integer name="config_defaultPeakRefreshRate">60</integer>
 </resources>
