@@ -56,3 +56,13 @@ PRODUCT_COPY_FILES += \
 
 # Stock marble display configuration: brightness (nits) map and high brightness mode (see Android.bp).
 PRODUCT_PACKAGES += marble_display_id_4630946370515662722 marble_display_id_4630946480857061762
+
+# Media volume steps. The stock vendor build.prop sets ro.config.media_vol_steps=150 / media_vol_default=100 (Xiaomi's
+# framework hides that behind a 15-step UI; AOSP shows 150 real steps, which needs far too many presses). Alarm and
+# system streams already use 15. init loads build.prop in the order system, system_ext, vendor, odm, product and a later
+# file overrides an earlier one, so this must live in the PRODUCT partition to win over the vendor value.
+# The volume CURVES (index percent -> dB, audio_policy_engine_*) and all gain/calibration/protection files are untouched:
+# a step is the same share of the range as before; 10 of 15 is the stock default of 100 of 150.
+PRODUCT_PRODUCT_PROPERTIES += \
+    ro.config.media_vol_steps=15 \
+    ro.config.media_vol_default=10
