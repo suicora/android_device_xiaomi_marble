@@ -1,0 +1,10 @@
+;; Suicora: public types added to the system_ext policy (device/qcom/sepolicy/generic/public) that do not exist in the
+;; 202504 vendor policy and have no analogue there, so they are not mapped to older types (same format and meaning as
+;; AOSP system/sepolicy/private/compat/<ver>/<ver>.ignore.cil). vendor_gppservice: the daemon is not present in the
+;; stock vendor (policy 32.0 has no reference to it).
+(type new_objects)
+(typeattribute new_objects)
+(typeattributeset new_objects
+  ( new_objects
+    vendor_gppservice
+  ))
