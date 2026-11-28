@@ -25,12 +25,12 @@ TOP="$(pwd)"
 DEVICE_DIR="${TOP}/device/xiaomi/marble"
 OUT_DIR="${DEVICE_DIR}/stock"
 WORK_DIR="${OUT_DIR}/.work"
-EXTRACTOR="${TOP}/out/host/linux-x86/bin/ota_extractor"
-FSCK_EROFS="${TOP}/out/host/linux-x86/bin/fsck.erofs"
+FSCK_EROFS="$(command -v fsck.erofs || echo ${TOP}/out/host/linux-x86/bin/fsck.erofs)"
+PAYLOAD_EXTRACT="${DEVICE_DIR}/tools/payload_extract.py"
 UNPACK_BOOTIMG="${TOP}/system/tools/mkbootimg/unpack_bootimg.py"
 
-if [ ! -x "${EXTRACTOR}" ] || [ ! -x "${FSCK_EROFS}" ]; then
-    echo "Host tools missing; build them first: m ota_extractor fsck.erofs" >&2
+if [ ! -x "${FSCK_EROFS}" ]; then
+    echo "fsck.erofs missing; build it once: m fsck.erofs" >&2
     exit 1
 fi
 
@@ -77,17 +77,20 @@ else
     wget -c -q --show-progress -O "${WORK_DIR}/${STOCK_ZIP}" "${STOCK_URL}"
 fi
 
-echo "Extracting the update payload..."
-unzip -o -q "${WORK_DIR}/${STOCK_ZIP}" payload.bin -d "${WORK_DIR}"
-"${EXTRACTOR}" --payload "${WORK_DIR}/payload.bin" --output_dir "${OUT_DIR}" \
-    --partitions boot,vendor_boot,dtbo,vendor,odm,vendor_dlkm
-"${EXTRACTOR}" --payload "${WORK_DIR}/payload.bin" --output_dir "${WORK_DIR}" \
-    --partitions system_ext
+STOCK_MD5="38f732ce3d3c8724cd0441d663d17b7c"   # published by Xiaomi updates tracker (global OS3.0.4.0.VMRMIXM recovery OTA)
+echo "Checking md5 of ${STOCK_ZIP}..."
+[ "$(md5sum "${WORK_DIR}/${STOCK_ZIP}" | cut -d" " -f1)" = "${STOCK_MD5}" ] || { echo "MD5 MISMATCH: refusing to continue" >&2; exit 1; }
+echo "Extracting partitions with our own extractor (sha256-verified per partition)..."
+python3 -I "${PAYLOAD_EXTRACT}" "${WORK_DIR}/${STOCK_ZIP}" "${OUT_DIR}" \
+    boot vendor_boot dtbo vendor odm vendor_dlkm vbmeta vbmeta_system
+python3 -I "${PAYLOAD_EXTRACT}" "${WORK_DIR}/${STOCK_ZIP}" "${WORK_DIR}" system_ext
 
 echo "Taking the firmware (bootloader, modem, DSP...)..."
 mkdir -p "${WORK_DIR}/all" "${OUT_DIR}/firmware"
 rm -f "${OUT_DIR}/firmware/"*.img
-"${EXTRACTOR}" --payload "${WORK_DIR}/payload.bin" --output_dir "${WORK_DIR}/all"
+python3 -I "${PAYLOAD_EXTRACT}" "${WORK_DIR}/${STOCK_ZIP}" "${WORK_DIR}/all"   # no names = list; firmware extracted below
+FW=$(python3 -I "${PAYLOAD_EXTRACT}" "${WORK_DIR}/${STOCK_ZIP}" "${WORK_DIR}/all" | awk '{print $1}' | grep -v -x -E "$(echo ${NOT_FIRMWARE} | tr " " "|")")
+python3 -I "${PAYLOAD_EXTRACT}" "${WORK_DIR}/${STOCK_ZIP}" "${WORK_DIR}/all" ${FW}
 for img in "${WORK_DIR}/all/"*.img; do
     name="$(basename "${img}" .img)"
     case " ${NOT_FIRMWARE} " in *" ${name} "*) continue ;; esac
