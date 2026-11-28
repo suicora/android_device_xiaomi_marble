@@ -2,9 +2,21 @@
 # Derived from MIRACLO-Project/android_device_xiaomi_marble@61e96181d1 init/init.marble.miraclo.rc
 # (Apache-2.0, SPDX-FileCopyrightText: MIRACLO). Camera properties removed (stock camera not used).
 #
-# The Indian model (ro.boot.hwc=IN, "marblein") has no NFC chip (its odm manifest has no NFC HAL), but the
-# stock vendor rc starts the NXP NFC HAL for every SKU. Stop it only if it is actually crash-looping.
-# Deliberately NOT stopped: secureelement-hal_1_2 (the odm manifest of marblein serves SIM1/SIM2 secure
-# elements with it) and vendor.qmipriod (no evidence of a problem; read the first-boot logs first).
-on property:ro.boot.hwc=IN && property:init.svc.nqnfc_2_0_hal_service=restarting
+# The Indian model (ro.boot.hwc=IN, "marblein") has NO NFC chip and NO embedded secure element (eSE): its odm
+# VINTF manifest declares neither NFC nor the eSE1 secure-element instance. The stock vendor rc files nevertheless
+# start both HAL services on every SKU, and both then abort.
+#
+#  - secureelement-hal_1_2 (/vendor/bin/hw/vendor.qti.secure_element@1.2-service) registers exactly ONE
+#    instance, "eSE1" (single registerAsService call, argument 0x31455365 = "eSE1"); hwservicemanager refuses
+#    it ("must be in VINTF manifest in order to register") and the service aborts, 34 times in Codex's capture.
+#    The SIM secure elements SIM1/SIM2 are NOT served by it: they are registered by the radio stack
+#    (libqcrilNr SecureElementModule::handleQcrilInitMessage, strings "SIM1"/"SIM2"), so stopping the eSE
+#    service does not touch them.
+#  - nqnfc_2_0_hal_service (NXP NFC HAL): no NFC hardware on this SKU. Stopping it at init removes the crash
+#    instead of waiting for the first one; the no-NFC feature file keeps Android from advertising NFC.
+#
+# Stopping a service before it was started sets its "disabled" flag, so the class start of early_hal/hal skips it.
+# Other SKUs (they have the hardware) are unaffected. The eSE power manager is left alone (it does not crash).
+on init && property:ro.boot.hwc=IN
+    stop secureelement-hal_1_2
     stop nqnfc_2_0_hal_service
