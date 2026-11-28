@@ -88,3 +88,20 @@ PRODUCT_COPY_FILES += \
     device/xiaomi/marble/wallpaper/default_wallpaper.jpg:$(TARGET_COPY_OUT_PRODUCT)/media/default_wallpaper.jpg
 PRODUCT_PRODUCT_PROPERTIES += \
     ro.config.wallpaper=/product/media/default_wallpaper.jpg
+
+# Bluetooth profiles (Alpha 6). Since Android 15 the Bluetooth module enables a profile only when its
+# bluetooth.profile.<name>.enabled property is true; the stock vendor sets just asha.central, so Alpha 4
+# ran with only GATT + HEARING_AID (no A2DP/HFP/AVRCP -> no Bluetooth audio). Same set as AOSP's cuttlefish phone.
+# a2dp offload is advertised by the stock vendor HAL (A2dpOffloadEnabled: true) and is not touched here.
+PRODUCT_PRODUCT_PROPERTIES += \
+    bluetooth.profile.a2dp.source.enabled=true \
+    bluetooth.profile.avrcp.target.enabled=true \
+    bluetooth.profile.gatt.enabled=true \
+    bluetooth.profile.hfp.ag.enabled=true \
+    bluetooth.profile.hid.host.enabled=true \
+    bluetooth.profile.hid.device.enabled=true \
+    bluetooth.profile.map.server.enabled=true \
+    bluetooth.profile.opp.enabled=true \
+    bluetooth.profile.pan.nap.enabled=true \
+    bluetooth.profile.pan.panu.enabled=true \
+    bluetooth.profile.pbap.server.enabled=true
