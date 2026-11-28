@@ -10,4 +10,9 @@
          supported mode. Whether the panel really switches is verified at runtime (SurfaceFlinger active mode),
          not assumed from the setting. -->
     <bool name="config_show_smooth_display">true</bool>
+
+    <!-- The marble haptic motor has amplitude control (dumpsys vibrator_manager: AMPLITUDE_CONTROL), but AOSP Settings
+         ships this as 1 and then hides every vibration intensity slider (Sound > Vibration & haptics). 3 = low,
+         medium, high, the levels VibrationScaler already implements. -->
+    <integer name="config_vibration_supported_intensity_levels">3</integer>
 </resources>

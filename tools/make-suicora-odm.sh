@@ -21,7 +21,7 @@ TS = 1230768000  # the stock image's fixed timestamp (2009-01-01 00:00:00 UTC)
 rows = [l.rstrip("\n").split("|") for l in open(meta) if l.strip()]
 tf = tarfile.open(out, "w", format=tarfile.PAX_FORMAT)
 def add(path, mode, uid, gid, kind, label, data=None):
-    name = path[len("/odm/"):]  # the image root is the odm partition itself
+    name = "." if path == "/odm" else path[len("/odm/"):]  # the image root is the odm partition itself
     ti = tarfile.TarInfo(name)
     ti.mode, ti.uid, ti.gid, ti.mtime = int(mode, 8), int(uid), int(gid), TS
     ti.pax_headers = {"SCHILY.xattr.security.selinux": label}
@@ -32,8 +32,8 @@ def add(path, mode, uid, gid, kind, label, data=None):
         import io; tf.addfile(ti, io.BytesIO(data))
 seen = set()
 for p, mode, uid, gid, kind, label in rows:
-    if p == "/odm":
-        continue  # the root directory comes from mkfs.erofs
+    # The root directory MUST be emitted too (entry "."): without it mkfs.erofs gives the root no SELinux label and mode 0777,
+    # /odm is then unlabeled and enforcing SELinux denies everything under it (Alpha 9 bootloop: bootstrap-apexd-failed).
     seen.add(p)
     if kind == "directory":
         add(p, mode, uid, gid, kind, label)
