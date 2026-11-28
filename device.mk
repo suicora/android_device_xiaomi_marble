@@ -121,3 +121,10 @@ PRODUCT_PRODUCT_PROPERTIES += \
 # in /system_ext/usr/keylayout; Generic.kl is unchanged. See keylayout/uinput-goodix.kl.
 PRODUCT_COPY_FILES += \
     device/xiaomi/marble/keylayout/uinput-goodix.kl:$(TARGET_COPY_OUT_SYSTEM_EXT)/usr/keylayout/uinput-goodix.kl
+
+# Dolby Vision decoders. The stock vendor lists c2.dolby.decoder.hevc(.secure) only in the *_ukee_vendor codec XMLs,
+# which MIUI's patched parser appends; AOSP reads just media_codecs<variant>.xml. A ro. property set from build.prop
+# wins over the vendor init's later setprop of the plain "_ukee" variant.
+PRODUCT_PRODUCT_PROPERTIES += \
+    ro.media.xml_variant.codecs=_ukee_vendor \
+    ro.media.xml_variant.codecs_performance=_ukee_vendor
