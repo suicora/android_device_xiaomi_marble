@@ -1,0 +1,66 @@
+/odm|755|0|0|directory|u:object_r:vendor_file:s0
+/odm/bin|755|0|0|directory|u:object_r:vendor_file:s0
+/odm/bin/vendor.xiaomi.hardware.mikeybag-service|755|0|2000|regular file|u:object_r:hal_mikeybag_default_exec:s0
+/odm/etc|755|0|0|directory|u:object_r:vendor_configs_file:s0
+/odm/etc/NOTICE.xml.gz|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/NOTICE_GPL.xml.gz|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/audio_policy_engine_configuration_mi.xml|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/audio_policy_engine_default_stream_volumes.xml|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/audio_policy_engine_product_strategies.xml|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/audio_policy_engine_stream_volumes.xml|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/build.prop|600|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/camera|755|0|0|directory|u:object_r:vendor_configs_file:s0
+/odm/etc/camera/camerabooster.json|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/camera/xmi_slmt_4x_1080p.dlc|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/camera/xmi_slmt_4x_720p.dlc|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/cit_param_config.json|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/device_info_qr_config.yml|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/fs_config_dirs|444|0|0|regular empty file|u:object_r:vendor_configs_file:s0
+/odm/etc/fs_config_files|444|0|0|regular empty file|u:object_r:vendor_configs_file:s0
+/odm/etc/group|644|0|0|regular empty file|u:object_r:vendor_configs_file:s0
+/odm/etc/init|755|0|0|directory|u:object_r:vendor_configs_file:s0
+/odm/etc/init/vendor.xiaomi.hardware.mikeybag.rc|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/marble_15.2.6.prop|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/marble_15.9.1.prop|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/marble_build.prop|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/marblein_build.prop|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/passwd|644|0|0|regular empty file|u:object_r:vendor_configs_file:s0
+/odm/etc/selinux|755|0|0|directory|u:object_r:vendor_configs_file:s0
+/odm/etc/selinux/precompiled_sepolicy|644|0|0|regular file|u:object_r:sepolicy_file:s0
+/odm/etc/selinux/precompiled_sepolicy.plat_sepolicy_and_mapping.sha256|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/selinux/precompiled_sepolicy.product_sepolicy_and_mapping.sha256|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/selinux/precompiled_sepolicy.system_ext_sepolicy_and_mapping.sha256|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/setting.xml|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/ueventd.rc|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/vintf|755|0|0|directory|u:object_r:vendor_configs_file:s0
+/odm/etc/vintf/manifest|755|0|0|directory|u:object_r:vendor_configs_file:s0
+/odm/etc/vintf/manifest/vendor.xiaomi.hardware.mikeybag.xml|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/vintf/manifest_XIG05.xml|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/vintf/manifest_caiwei.xml|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/vintf/manifest_cupid.xml|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/vintf/manifest_diting.xml|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/vintf/manifest_ditingp.xml|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/vintf/manifest_garnet.xml|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/vintf/manifest_garnetp.xml|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/vintf/manifest_ingres.xml|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/vintf/manifest_liuqin.xml|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/vintf/manifest_marble.xml|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/vintf/manifest_marblein.xml|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/vintf/manifest_mayfly.xml|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/vintf/manifest_mondrian.xml|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/vintf/manifest_thor.xml|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/vintf/manifest_unicorn.xml|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/vintf/manifest_yudi.xml|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/vintf/manifest_zeus.xml|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/vintf/manifest_ziyi.xml|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/vintf/manifest_ziyigl.xml|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/vintf/manifest_ziyiin.xml|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/etc/vintf/manifest_zizhan.xml|644|0|0|regular file|u:object_r:vendor_configs_file:s0
+/odm/lib|755|0|0|directory|u:object_r:vendor_file:s0
+/odm/lib/libhdrmode.so|644|0|0|regular file|u:object_r:vendor_file:s0
+/odm/lib/vendor.xiaomi.hardware.fx.tunnel@1.0.so|644|0|0|regular file|u:object_r:vendor_file:s0
+/odm/lib/vendor.xiaomi.hardware.mikeybag-impl.so|644|0|0|regular file|u:object_r:vendor_file:s0
+/odm/lib64|755|0|0|directory|u:object_r:vendor_file:s0
+/odm/lib64/libhdrmode.so|644|0|0|regular file|u:object_r:vendor_file:s0
+/odm/lib64/vendor.xiaomi.hardware.fx.tunnel@1.0.so|644|0|0|regular file|u:object_r:vendor_file:s0
+/odm/lib64/vendor.xiaomi.hardware.mikeybag-impl.so|644|0|0|regular file|u:object_r:vendor_file:s0

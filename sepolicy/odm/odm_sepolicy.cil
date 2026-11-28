@@ -1,0 +1,23 @@
+;; SPDX-License-Identifier: BSD-3-Clause-Clear
+;; Qualcomm engineering-build logging rule for qmipriod, as a CIL fragment for the odm partition.
+;;
+;; Source: LineageOS/android_device_qcom_sepolicy_vndr (lineage-24.0-caf-sm8450),
+;; generic/vendor/common/qmipriod.te, the block
+;;     userdebug_or_eng(`
+;;       allow vendor_qmipriod vendor_qmipriod_data_file:dir rw_dir_perms;
+;;       allow vendor_qmipriod vendor_qmipriod_data_file:file create_file_perms;
+;;     ')
+;; The stock vendor policy was built for a `user` build and compiled that block out. Suicora's userdebug
+;; platform makes qmipriod (which reads ro.build.type) log to /data/vendor/qmipriod/log.txt, which that
+;; policy does not allow, and the daemon exits with status 255 in a restart loop.
+;;
+;; The macros are expanded here (system/sepolicy/public/global_macros):
+;;   rw_dir_perms     = r_dir_perms { open getattr read search ioctl lock watch watch_reads }
+;;                      + w_dir_perms { open search write add_name remove_name lock }
+;;   create_file_perms = { create rename setattr unlink } + rw_file_perms
+;;   rw_file_perms    = r_file_perms { getattr open read ioctl lock map watch watch_reads }
+;;                      + w_file_perms { open append write lock map }
+;; This file is only installed in non-`user` builds (BoardConfig.mk), the CIL equivalent of userdebug_or_eng.
+;; It grants one domain access to its own data directory type, nothing else.
+(allow vendor_qmipriod vendor_qmipriod_data_file (dir (open getattr read search ioctl lock watch watch_reads write add_name remove_name)))
+(allow vendor_qmipriod vendor_qmipriod_data_file (file (create rename setattr unlink open getattr read ioctl lock map write append watch watch_reads)))
