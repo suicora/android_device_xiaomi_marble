@@ -274,4 +274,8 @@
     <integer name="config_autoBrightnessDarkeningLightDebounce">1000</integer>
     <integer name="config_brightness_ramp_rate_fast">4932</integer>
     <integer name="config_brightness_ramp_rate_slow">3946</integer>
+
+    <!-- Default peak refresh rate of the stock firmware (its framework overlay sets 60). The Smooth display switch
+         (MarbleSettingsOverlay) raises it to the highest supported mode. -->
+    <integer name="config_defaultPeakRefreshRate">60</integer>
 </resources>

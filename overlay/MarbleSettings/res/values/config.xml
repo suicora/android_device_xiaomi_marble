@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: Suicora
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- The panel exposes 60, 90 and 120 Hz (Codex: DisplayManager and SurfaceFlinger). AOSP Settings hides the
+         "Smooth display" switch unless this is true, so Alpha 1 gave the owner no way to choose a refresh rate.
+         The switch moves the peak refresh rate between the default (60 Hz, see MarbleFrameworks) and the highest
+         supported mode. Whether the panel really switches is verified at runtime (SurfaceFlinger active mode),
+         not assumed from the setting. -->
+    <bool name="config_show_smooth_display">true</bool>
+</resources>

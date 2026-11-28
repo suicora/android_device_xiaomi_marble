@@ -43,7 +43,7 @@ PRODUCT_BOOT_JARS += xiaomi-telephony-stub
 
 # Device overlays (display cutout, VoLTE/VT/WFC capability, IMS package). No Wi-Fi hotspot overlay: the
 # SoftAP capabilities (SAE/11ax/5 GHz/ACS) are not verified for this vendor; add them from measured data.
-PRODUCT_PACKAGES += MarbleFrameworksOverlay MarbleTelephonyOverlay
+PRODUCT_PACKAGES += MarbleFrameworksOverlay MarbleTelephonyOverlay MarbleSettingsOverlay
 
 # Indian model (marblein) has no NFC/eSE chip: mark the features unavailable on that SKU.
 PRODUCT_PACKAGES += suicora-no-nfc-marblein

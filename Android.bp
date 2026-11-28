@@ -147,6 +147,14 @@ runtime_resource_overlay {
 
 
 runtime_resource_overlay {
+    name: "MarbleSettingsOverlay",
+    resource_dirs: ["overlay/MarbleSettings/res"],
+    manifest: "overlay/MarbleSettings/AndroidManifest.xml",
+    product_specific: true,
+    sdk_version: "current",
+}
+
+runtime_resource_overlay {
     name: "MarbleTelephonyOverlay",
     resource_dirs: ["overlay/MarbleTelephony/res"],
     manifest: "overlay/MarbleTelephony/AndroidManifest.xml",
