@@ -115,7 +115,12 @@ BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS += \
 BOARD_AVB_VBMETA_SYSTEM := system system_ext product
 BOARD_AVB_VBMETA_SYSTEM_KEY_PATH := external/avb/test/data/testkey_rsa2048.pem
 BOARD_AVB_VBMETA_SYSTEM_ALGORITHM := SHA256_RSA2048
-BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX := $(PLATFORM_SECURITY_PATCH_TIMESTAMP)
+# Rollback index of vbmeta_system. NOT the build timestamp: 1780617600 (2026-06-05) is higher than stock OS3.0.4.0 (1777593600) and
+# than the installed Evolution X (1769904000, which demonstrably boots on this phone). If the bootloader stores rollback indexes
+# even with verification disabled (vbmeta flags 3), a higher value could lock out every other ROM and the rollback images.
+# 1769904000 is the value of the ROM known to boot here. AVB verification is disabled in this build, so this weakens nothing
+# that is enforced; see SECURITY.md. Raise it only together with a signed, verified-boot release.
+BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX := 1769904000
 # Xiaomi's root vbmeta assigns location 1 to recovery and 2 to vbmeta_system.
 BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX_LOCATION := 2
 
