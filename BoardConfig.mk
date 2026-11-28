@@ -50,7 +50,6 @@ BOARD_BOOTIMAGE_PARTITION_SIZE := 201326592
 # a header v4 image with no kernel: the phone starts it with the boot partition's kernel.
 TARGET_NO_RECOVERY := false
 BOARD_USES_RECOVERY_AS_BOOT := false
-BOARD_EXCLUDE_KERNEL_FROM_RECOVERY_IMAGE := true
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 104857600
 TARGET_RECOVERY_FSTAB := device/xiaomi/marble/stock/fstab.qcom
 TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
