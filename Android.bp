@@ -25,7 +25,9 @@ android_app_import {
     ],
 }
 
-// HIDL interface library for the call audio HAL.
+// HIDL interface library for the call audio HAL (stock binary, DT_NEEDED: libhidlbase, libutils, libcutils, liblog, libc++).
+// check_elf_files is false: stock-built binaries are imported unchanged; re-enable the check once the baseline boots to
+// catch ABI drift against the A17 libraries at build time.
 cc_prebuilt_library_shared {
     name: "vendor.qti.hardware.radio.am@1.0",
     system_ext_specific: true,
@@ -52,6 +54,13 @@ cc_prebuilt_library_shared {
 // VoLTE and VoNR. CLO has no source for them, so they come from the stock
 // firmware (fetch-stock.sh) and are re-signed with the platform key.
 
+// enforce_uses_libs is false for QtiTelephony and QtiIms: Soong's build-time uses-library consistency check needs the
+// <uses-library> list declared in this file, which cannot be tested without a build. What the APK manifests really
+// declare (read with scripts/tools/apk_perms.py): QtiTelephony needs com.qti.extphone.extphonelib, com.qualcomm.qcrilhook,
+// qti-telephony-utils and qti-telephony-hidl-wrapper (androidx.window.extensions/sidecar are optional); ims needs
+// ims-ext-common, qti-telephony-utils and qti-telephony-hidl-wrapper. All of them, with their permissions/*.xml
+// shared-library files, are in `required` below or in device.mk PRODUCT_PACKAGES, so the RUNTIME check passes.
+// Revisit (turn enforcement on and declare uses_libs) once the baseline boots. Privileged-permission allowlisting is NOT relaxed.
 android_app_import {
     name: "QtiTelephony",
     apk: "stock/system_ext/priv-app/QtiTelephony/QtiTelephony.apk",
@@ -145,8 +154,11 @@ runtime_resource_overlay {
     sdk_version: "current",
 }
 
-// The stock IMS app (QtiIms) loads these two JNI libraries from /system_ext/lib64;
-// without them it crashes at start and VoLTE never registers.
+// The stock IMS app (QtiIms) loads this JNI library from /system_ext/lib64; without it the app crashes at start and
+// VoLTE never registers. DT_NEEDED (verified): libnativehelper, libcutils, libutils, libgui, libbinder, liblog, libandroid,
+// libc++, libc, libm, libdl. libgui is NOT an NDK library, which is why check_elf_files is false (Soong would reject the
+// system_ext -> libgui dependency); stock links it the same way and publishes no public.libraries entry for it.
+// UNVERIFIED at runtime: logcat must show no `dlopen failed ... libgui.so` from org.codeaurora.ims (KNOWN_ISSUES 18).
 cc_prebuilt_library_shared {
     name: "libimsmedia_jni",
     srcs: ["stock/system_ext/lib64/libimsmedia_jni.so"],
