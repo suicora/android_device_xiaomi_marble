@@ -2,7 +2,7 @@
 # PIN: vendor_gms 1a649b7d69e8061f5a9e8fd19347543e58c5b49a (2026-11-16, "gms: Bring back AmbientStreaming"); LFS objects from
 # gitea.com/Evolution-X/blobs. See FEATURES.md. Curated: NOT gms_mini wholesale, because that tier carries Pixel-only parts
 # (Pixel Launcher, Pixel Setup Wizard, Tycho, Pixel support sysconfig) that need Evolution X's SystemUI/Settings/framework forks.
-# Kept: AOSP Launcher3, SystemUI, Settings, Provision, WebView. Each Google app below OVERRIDES its AOSP counterpart
+# Kept: AOSP Launcher3, SystemUI, Settings, Provision (WebView is added in device.mk: the product had none). Each Google app below OVERRIDES its AOSP counterpart
 # (Dialer, messaging, Contacts, DeskClock, Calendar, Gallery2) through LOCAL_OVERRIDES_PACKAGES in its Android.mk.
 # Switch off with SUICORA_WITH_GMS := false (device.mk).
 
