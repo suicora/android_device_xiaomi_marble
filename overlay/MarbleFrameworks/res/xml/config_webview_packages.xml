@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-FileCopyrightText: MIRACLO
+    SPDX-License-Identifier: Apache-2.0
+-->
+<!-- WebView providers. With Google services, Chrome-Stub and WebViewGoogle-Stub both OVERRIDE AOSP's "webview" (see vendor/gms
+     Android.mk), so Google's Trichrome WebView is the provider. AOSP's list only names com.android.webview, which would leave the
+     device with no valid WebView (Play services' sign-in UI then crashes with MissingWebViewPackageException).
+     No <signature> is listed: this is a userdebug build (ro.debuggable=1), where Android skips provider signature validation.
+     A user build must add Google's WebView signing certificate here. -->
+<webviewproviders>
+    <webviewprovider description="Google WebView" packageName="com.google.android.webview" availableByDefault="true">
+    </webviewprovider>
+    <webviewprovider description="Android WebView" packageName="com.android.webview" availableByDefault="true">
+    </webviewprovider>
+</webviewproviders>

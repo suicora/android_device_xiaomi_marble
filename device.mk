@@ -45,15 +45,14 @@ PRODUCT_BOOT_JARS += xiaomi-telephony-stub
 # SoftAP capabilities (SAE/11ax/5 GHz/ACS) are not verified for this vendor; add them from measured data.
 PRODUCT_PACKAGES += MarbleFrameworksOverlay MarbleTelephonyOverlay MarbleSettingsOverlay
 
-# WebView. AOSP products inherit it through media_product.mk, which this product does not, so no earlier Suicora build had a WebView.
-# Google Play services' sign-in UI (and any app that renders web content) crashes with MissingWebViewPackageException without one.
-# AOSP's prebuilt (external/chromium-webview, module "webview", com.android.webview) is in config_webview_packages.xml already.
-PRODUCT_PACKAGES += webview
-
 # Google services (vendor/gms, pinned in gms.mk / FEATURES.md); set SUICORA_WITH_GMS := false to build without
 SUICORA_WITH_GMS ?= true
 ifeq ($(SUICORA_WITH_GMS),true)
 $(call inherit-product-if-exists, device/xiaomi/marble/gms.mk)
+else
+# Without Google services AOSP's WebView is needed (media_product.mk, which would add it, is not inherited here). With Google services
+# Chrome-Stub/WebViewGoogle-Stub override it and WebViewGoogle (gms.mk) is the provider.
+PRODUCT_PACKAGES += webview
 endif
 
 # Indian model (marblein) has no NFC/eSE chip: mark the features unavailable on that SKU.
