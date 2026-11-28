@@ -136,8 +136,6 @@ runtime_resource_overlay {
     sdk_version: "current",
 }
 
-// MIRACLO status bar icon styles now live in vendor/miraclo/overlay (MiraIcons*), shared by all
-// MIRACLO devices; they target Android's own Wi-Fi and signal icons.
 
 runtime_resource_overlay {
     name: "MarbleTelephonyOverlay",
@@ -167,13 +165,4 @@ prebuilt_etc {
     filename: "suicora-no-nfc.xml",
     sub_dir: "permissions/sku_marblein",
     product_specific: true,
-}
-
-// Hotspot: WPA3 (SAE), Wi-Fi 6, 5 GHz and automatic channel selection.
-runtime_resource_overlay {
-    name: "MarbleWifiOverlay",
-    resource_dirs: ["overlay/MarbleWifi/res"],
-    manifest: "overlay/MarbleWifi/AndroidManifest.xml",
-    product_specific: true,
-    sdk_version: "current",
 }

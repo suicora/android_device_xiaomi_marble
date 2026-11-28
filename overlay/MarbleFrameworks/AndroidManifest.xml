@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="org.miraclo.overlay.marble.frameworks">
+    package="org.suicora.overlay.marble.frameworks">
     <overlay
         android:targetPackage="android"
         android:isStatic="true"

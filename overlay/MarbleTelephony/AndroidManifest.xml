@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="org.miraclo.overlay.marble.telephony">
+    package="org.suicora.overlay.marble.telephony">
     <overlay
         android:targetPackage="com.android.phone"
         android:isStatic="true"

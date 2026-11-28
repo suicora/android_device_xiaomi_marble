@@ -2,18 +2,9 @@
 # Derived from MIRACLO-Project/android_device_xiaomi_marble@61e96181d1 init/init.marble.miraclo.rc
 # (Apache-2.0, SPDX-FileCopyrightText: MIRACLO). Camera properties removed (stock camera not used).
 #
-# The Indian model (ro.boot.hwc=IN, "marblein") has no NFC chip or eSE, but the stock vendor still
-# starts those HALs, which then crash-loop. Stop them there. Other models keep NFC.
+# The Indian model (ro.boot.hwc=IN, "marblein") has no NFC chip (its odm manifest has no NFC HAL), but the
+# stock vendor rc starts the NXP NFC HAL for every SKU. Stop it only if it is actually crash-looping.
+# Deliberately NOT stopped: secureelement-hal_1_2 (the odm manifest of marblein serves SIM1/SIM2 secure
+# elements with it) and vendor.qmipriod (no evidence of a problem; read the first-boot logs first).
 on property:ro.boot.hwc=IN && property:init.svc.nqnfc_2_0_hal_service=restarting
     stop nqnfc_2_0_hal_service
-
-on property:ro.boot.hwc=IN && property:init.svc.nqnfc_2_0_hal_service=running
-    stop nqnfc_2_0_hal_service
-
-on property:ro.boot.hwc=IN && property:init.svc.secureelement-hal_1_2=restarting
-    stop secureelement-hal_1_2
-
-# REVIEW before keeping (single-source claim from MIRACLO): vendor.qmipriod is denied its data folder by
-# the stock vendor policy outside MIUI and restarts every 5 s. Verify on the first boot logs, then keep or drop.
-on property:init.svc.vendor.qmipriod=restarting
-    stop vendor.qmipriod

@@ -36,8 +36,9 @@ PRODUCT_PACKAGES += \
     telephony_system-ext_privapp-permissions-qti.xml qti_telephony_system_packages_config.xml \
     libimsmedia_jni
 
-# Device overlays (display cutout/corner radius, IMS packages, hotspot capabilities)
-PRODUCT_PACKAGES += MarbleFrameworksOverlay MarbleTelephonyOverlay MarbleWifiOverlay
+# Device overlays (display cutout, VoLTE/VT/WFC capability, IMS package). No Wi-Fi hotspot overlay: the
+# SoftAP capabilities (SAE/11ax/5 GHz/ACS) are not verified for this vendor; add them from measured data.
+PRODUCT_PACKAGES += MarbleFrameworksOverlay MarbleTelephonyOverlay
 
 # Indian model (marblein) has no NFC/eSE chip: mark the features unavailable on that SKU.
 PRODUCT_PACKAGES += suicora-no-nfc-marblein

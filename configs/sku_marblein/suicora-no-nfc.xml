@@ -7,6 +7,8 @@
      Xiaomi's vendor image declares NFC for every marble; without these lines the NFC module
      waits forever for hardware that is not there and is killed as "not responding" every
      15 seconds. With NFC not declared, it exits at once.
+     android.hardware.se.omapi.uicc is deliberately NOT listed: marblein still serves the SIM1/SIM2
+     secure elements (android.hardware.secure_element@1.2), only the eSE is absent.
 -->
 <permissions>
     <unavailable-feature name="android.hardware.nfc" />
@@ -18,5 +20,4 @@
     <unavailable-feature name="android.hardware.nfc.ese.ese1" />
     <unavailable-feature name="android.hardware.nfc.offhost_hce" />
     <unavailable-feature name="android.hardware.se.omapi.ese" />
-    <unavailable-feature name="android.hardware.se.omapi.uicc" />
 </permissions>
