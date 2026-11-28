@@ -39,6 +39,10 @@ BOARD_KERNEL_PAGESIZE := 4096
 # First boot: the UNMODIFIED stock Xiaomi GKI boot image (extracted by fetch-stock.sh).
 # A self-built Google android12-5.10-lts kernel replaces it only after this baseline boots.
 BOARD_PREBUILT_BOOTIMAGE := $(MARBLE_STOCK)/boot.img
+# There is no separate kernel binary: the kernel lives inside the prebuilt boot image. Without this, AOSP expects
+# $(PRODUCT_OUT)/kernel (build/make/core/Makefile INSTALLED_KERNEL_TARGET) for its VINTF kernel check and fails.
+# With it the check reads the kernel version/config out of the prebuilt boot image instead.
+TARGET_NO_KERNEL := true
 BOARD_BOOTIMAGE_PARTITION_SIZE := 201326592
 
 # Recovery: Android's recovery from this tree (adb sideload of Suicora's signed updates, factory
