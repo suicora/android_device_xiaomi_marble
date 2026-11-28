@@ -178,3 +178,25 @@ prebuilt_etc {
     sub_dir: "permissions/sku_marblein",
     product_specific: true,
 }
+
+// Stock marble display configuration (/product/etc/displayconfig, read by DisplayManager): the panel's
+// nits <-> brightness map (2 / 500 / 1000 nits), high-brightness-mode transition (0.4999) and its 6001 lux
+// entry threshold, ambient-light horizons. Taken unchanged from the stock product partition by the verified
+// stock set (stock/product/..., not kept in git). Two display ids exist in the stock set (two panel
+// variants); both are installed, the platform picks the file whose id matches the panel.
+// Without these the framework has no nits map (HBM data null, no physical brightness mapping).
+prebuilt_etc {
+    name: "marble_display_id_4630946370515662722",
+    src: "stock/product/etc/displayconfig/display_id_4630946370515662722.xml",
+    filename: "display_id_4630946370515662722.xml",
+    sub_dir: "displayconfig",
+    product_specific: true,
+}
+
+prebuilt_etc {
+    name: "marble_display_id_4630946480857061762",
+    src: "stock/product/etc/displayconfig/display_id_4630946480857061762.xml",
+    filename: "display_id_4630946480857061762.xml",
+    sub_dir: "displayconfig",
+    product_specific: true,
+}

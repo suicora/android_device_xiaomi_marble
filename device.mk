@@ -53,3 +53,6 @@ PRODUCT_COPY_FILES += \
     device/xiaomi/marble/init/init.marble.suicora.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.marble.suicora.rc
 
 # Stock GKI boot image is used unmodified for the first boot (BoardConfig.mk, BOARD_PREBUILT_BOOTIMAGE)
+
+# Stock marble display configuration: brightness (nits) map and high brightness mode (see Android.bp).
+PRODUCT_PACKAGES += marble_display_id_4630946370515662722 marble_display_id_4630946480857061762

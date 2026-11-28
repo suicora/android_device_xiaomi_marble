@@ -79,12 +79,18 @@ echo "Checking SHA-256 of the OTA..."
 NEW="${WORK_DIR}/new"
 echo "Extracting partitions with our own extractor (size + sha256 checked per partition)..."
 python3 -I "${PAYLOAD_EXTRACT}" "${ZIP}" "${NEW}" boot vendor_boot dtbo vendor odm vendor_dlkm vbmeta vbmeta_system
-python3 -I "${PAYLOAD_EXTRACT}" "${ZIP}" "${WORK_DIR}" system_ext
+python3 -I "${PAYLOAD_EXTRACT}" "${ZIP}" "${WORK_DIR}" system_ext product
 
 echo "Taking the Qualcomm system components out of system_ext..."
 "${FSCK_EROFS}" --extract="${WORK_DIR}/system_ext" "${WORK_DIR}/system_ext.img" > /dev/null
 for f in ${SYSTEM_EXT_FILES}; do
     install -D -m 0644 "${WORK_DIR}/system_ext/${f}" "${NEW}/system_ext/${f}"
+done
+
+echo "Taking the display configuration out of product..."
+"${FSCK_EROFS}" --extract="${WORK_DIR}/product" "${WORK_DIR}/product.img" > /dev/null
+for f in display_id_4630946370515662722.xml display_id_4630946480857061762.xml; do
+    install -D -m 0644 "${WORK_DIR}/product/etc/displayconfig/${f}" "${NEW}/product/etc/displayconfig/${f}"
 done
 
 echo "Taking the vendor fstab and the VINTF inputs of the vendor and odm images..."
