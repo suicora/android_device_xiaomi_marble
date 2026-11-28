@@ -45,6 +45,12 @@ PRODUCT_BOOT_JARS += xiaomi-telephony-stub
 # SoftAP capabilities (SAE/11ax/5 GHz/ACS) are not verified for this vendor; add them from measured data.
 PRODUCT_PACKAGES += MarbleFrameworksOverlay MarbleTelephonyOverlay MarbleSettingsOverlay
 
+# Google services (vendor/gms, pinned in gms.mk / FEATURES.md); set SUICORA_WITH_GMS := false to build without
+SUICORA_WITH_GMS ?= true
+ifeq ($(SUICORA_WITH_GMS),true)
+$(call inherit-product-if-exists, device/xiaomi/marble/gms.mk)
+endif
+
 # Indian model (marblein) has no NFC/eSE chip: mark the features unavailable on that SKU.
 PRODUCT_PACKAGES += suicora-no-nfc-marblein
 
