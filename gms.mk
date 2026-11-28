@@ -31,6 +31,7 @@ PRODUCT_PACKAGES += \
     VisionBarcodePrebuilt \
     Phonesky \
     GoogleServicesFramework \
+    FilesPrebuilt \
     PartnerSetupPrebuilt \
     ConfigUpdater
 
@@ -76,3 +77,7 @@ PRODUCT_ARTIFACT_PATH_REQUIREMENT_ALLOWED_LIST += \
 # Evolution X ships the same setting. Tighten after the first clean boot (see KNOWN_ISSUES).
 PRODUCT_PRODUCT_PROPERTIES += ro.control_privapp_permissions=log
 PRODUCT_PRODUCT_PROPERTIES += ro.com.google.clientidbase=android-xiaomi
+
+# Hide the AOSP Files and Search launcher icons (Files by Google replaces the first; no Google app is shipped)
+PRODUCT_COPY_FILES += \
+    device/xiaomi/marble/sysconfig/suicora-hide-aosp-apps.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/sysconfig/suicora-hide-aosp-apps.xml

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hide the launcher icons of AOSP apps that Google apps replace. The apps stay installed (DocumentsUI is still the
+     system file picker); only their launcher entry points are disabled. -->
+<config>
+    <component-override package="com.android.documentsui">
+        <component class="com.android.documentsui.LauncherActivity" enabled="false" />
+    </component-override>
+    <component-override package="com.android.quicksearchbox">
+        <component class="com.android.quicksearchbox.SearchActivity" enabled="false" />
+    </component-override>
+</config>
