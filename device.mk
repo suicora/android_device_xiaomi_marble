@@ -36,6 +36,11 @@ PRODUCT_PACKAGES += \
     telephony_system-ext_privapp-permissions-qti.xml qti_telephony_system_packages_config.xml \
     libimsmedia_jni
 
+# Xiaomi's stock ims.apk calls android.telephony.TelephonyBaseUtilsStub.isMiuiRom(), a class that exists
+# only in Xiaomi's framework.jar. This shim answers "not MIUI"; it must be on the boot classpath.
+PRODUCT_PACKAGES += xiaomi-telephony-stub
+PRODUCT_BOOT_JARS += xiaomi-telephony-stub
+
 # Device overlays (display cutout, VoLTE/VT/WFC capability, IMS package). No Wi-Fi hotspot overlay: the
 # SoftAP capabilities (SAE/11ax/5 GHz/ACS) are not verified for this vendor; add them from measured data.
 PRODUCT_PACKAGES += MarbleFrameworksOverlay MarbleTelephonyOverlay
