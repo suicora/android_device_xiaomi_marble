@@ -19,8 +19,15 @@
 set -euo pipefail
 
 [ "${ALLOW_FALLBACK_FETCH:-0}" = 1 ] || { echo "fetch-stock.sh is an emergency fallback; read its header. Set ALLOW_FALLBACK_FETCH=1 to run it." >&2; exit 2; }
-: "${STOCK_SUMS:?STOCK_SUMS must point to the verified stock-SHA256SUMS file}"
-[ -f "${STOCK_SUMS}" ] || { echo "STOCK_SUMS file not found: ${STOCK_SUMS}" >&2; exit 2; }
+: "${STOCK_SUMS:?STOCK_SUMS must point to the verified stock-SHA256SUMS file (or, with ESTABLISH_BASELINE=1, to where the new one is written)}"
+# ESTABLISH_BASELINE=1: the original stock-SHA256SUMS is lost. Rebuild the set from the OTA, whose own SHA-256 below is the
+# recorded trust anchor (and whose per-partition payload hashes are checked by payload_extract.py), then WRITE a new
+# manifest and re-verify the directory against it. The result is a NEW baseline, labelled as such in BASELINE.txt.
+if [ "${ESTABLISH_BASELINE:-0}" = 1 ]; then
+    [ ! -e "${STOCK_SUMS}" ] || { echo "ESTABLISH_BASELINE=1 refuses to overwrite an existing ${STOCK_SUMS}" >&2; exit 2; }
+else
+    [ -f "${STOCK_SUMS}" ] || { echo "STOCK_SUMS file not found: ${STOCK_SUMS}" >&2; exit 2; }
+fi
 
 STOCK_VERSION="OS3.0.4.0.VMRMIXM"
 STOCK_ZIP="marble_global-ota_full-OS3.0.4.0.VMRMIXM-user-15.0-38f732ce3d.zip"
@@ -59,7 +66,7 @@ verify_inventory() { # dir
     (cd "${d}" && sha256sum --quiet -c "${STOCK_SUMS}")
 }
 
-if [ -d "${OUT_DIR}" ] && verify_inventory "${OUT_DIR}" 2>/dev/null; then
+if [ "${ESTABLISH_BASELINE:-0}" != 1 ] && [ -d "${OUT_DIR}" ] && verify_inventory "${OUT_DIR}" 2>/dev/null; then
     echo "stock/ already matches the verified inventory; nothing to do."
     exit 0
 fi
@@ -109,6 +116,13 @@ mkdir -p "${NEW}/firmware"
 echo "SKIPPED by SKIP_FIRMWARE=1: firmware partitions are not part of the Suicora flash set" > "${NEW}/firmware/.done"
 echo "${STOCK_VERSION}" > "${NEW}/VERSION"
 
+if [ "${ESTABLISH_BASELINE:-0}" = 1 ]; then
+    echo "Establishing a NEW baseline manifest at ${STOCK_SUMS} ..."
+    (cd "${NEW}" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) > "${STOCK_SUMS}"
+    { echo "NEW BASELINE (the original stock-SHA256SUMS was lost). Built $(date -u +%FT%TZ) from ${STOCK_ZIP}"
+      echo "OTA sha256 ${STOCK_SHA256} (matched before extraction); files: $(wc -l < "${STOCK_SUMS}")"
+      echo "Per-partition payload hashes were checked by payload_extract.py. Original manifest NOT recovered; not byte-compared to it."; } > "${STOCK_SUMS}.BASELINE.txt"
+fi
 echo "Verifying the new set against the verified inventory..."
 verify_inventory "${NEW}" || { echo "NEW stock set does NOT match the verified inventory; stock/ left untouched." >&2; exit 1; }
 rm -rf "${OUT_DIR}.old" && { [ ! -e "${OUT_DIR}" ] || mv "${OUT_DIR}" "${OUT_DIR}.old"; }
