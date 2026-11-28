@@ -292,4 +292,8 @@
     <item format="float" name="config_screenBrightnessSettingMaximumFloat" type="dimen">1</item>
     <item format="float" name="config_screenBrightnessSettingDefaultFloat" type="dimen">0.07496032</item>
     <item format="float" name="config_screenBrightnessDimFloat" type="dimen">0.000854597</item>
+
+    <!-- Three-finger swipe down on the touchscreen takes a screenshot (patch 0020, SystemGesturesPointerEventListener).
+         The bool exists only in builds that carry patch 0020. -->
+    <bool name="config_threeFingerSwipeScreenshotEnabled">true</bool>
 </resources>
