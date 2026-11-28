@@ -79,3 +79,12 @@ PRODUCT_PACKAGES += messaging
 # ro.boot.theme is unset, so the -dark variant is not requested. Do not recompress or edit the zip.
 PRODUCT_COPY_FILES += \
     device/xiaomi/marble/bootanimation/bootanimation.zip:$(TARGET_COPY_OUT_PRODUCT)/media/bootanimation.zip
+
+# Suicora default wallpaper (owner-provided image, shipped byte-for-byte, 900x2000 JPEG, scaled by Android to the panel).
+# WallpaperManager.openRawDefaultWallpaper reads the file named by ro.config.wallpaper first, then falls back to the built-in
+# resource, for both the home and the lock screen. Product properties override vendor ones and the stock vendor/odm set none.
+# It applies to a user who has not chosen a wallpaper yet (first boot); an existing wallpaper in /data is kept.
+PRODUCT_COPY_FILES += \
+    device/xiaomi/marble/wallpaper/default_wallpaper.jpg:$(TARGET_COPY_OUT_PRODUCT)/media/default_wallpaper.jpg
+PRODUCT_PRODUCT_PROPERTIES += \
+    ro.config.wallpaper=/product/media/default_wallpaper.jpg
