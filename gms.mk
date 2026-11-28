@@ -8,6 +8,12 @@
 
 DISABLE_DEXPREOPT_CHECK := true
 
+# Google's APKs are presigned prebuilts. The <uses-library> lists in vendor/gms's Android.mk files (pinned, not edited) do not
+# exactly match each APK's manifest (seen: GoogleContacts, GoogleDialer, Photos, DeskClock, DynamiteModulesC), and
+# manifest_check.py turns that into a build error. This is AOSP's documented product-level switch; it only skips that check.
+# It is inside the SUICORA_WITH_GMS switch, so a build without Google services keeps the strict check.
+PRODUCT_BROKEN_VERIFY_USES_LIBRARIES := true
+
 # Play services core (APEX + its dynamite modules), Play Store, Services Framework, provisioning helpers
 PRODUCT_PACKAGES += \
     com.google.android.gmssystem.prodvic \
