@@ -21,3 +21,14 @@
 ;; It grants one domain access to its own data directory type, nothing else.
 (allow vendor_qmipriod vendor_qmipriod_data_file (dir (open getattr read search ioctl lock watch watch_reads write add_name remove_name)))
 (allow vendor_qmipriod vendor_qmipriod_data_file (file (create rename setattr unlink open getattr read ioctl lock map write append watch watch_reads)))
+
+;; Double tap to wake (Goodix touch panel). init.marble.suicora.rc writes /sys/devices/platform/goodix_ts.0/goodix_ts_double_tap
+;; from persist.sys.double_tap_wake. The node had the generic `sysfs` label, and AOSP has
+;;     neverallow init sysfs:file { open write };
+;; so no allow rule can reach it. Give the node its own type (declared the way the stock vendor policy declares its
+;; sysfs types: type + roletype, label by genfscon) and let init write only that one node. LineageOS labels the same
+;; node with a vendor sysfs type and lets a dedicated touch HAL write it; here init does the write, so init gets the rule.
+(type sysfs_goodix_double_tap)
+(roletype object_r sysfs_goodix_double_tap)
+(genfscon sysfs /devices/platform/goodix_ts.0/goodix_ts_double_tap (u object_r sysfs_goodix_double_tap ((s0) (s0))))
+(allow init sysfs_goodix_double_tap (file (open write getattr)))

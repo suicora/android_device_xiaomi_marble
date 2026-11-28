@@ -46,5 +46,7 @@ add(new, "644", 0, 0, "regular file", "u:object_r:sepolicy_file:s0", open(cil, "
 tf.close()
 PY
 rm -f "$OUT"
-mkfs.erofs --quiet --tar=f -zlz4hc,12 -T 1230768000 "$OUT" "$W/odm.tar"
+# -b4096: the phone's kernel has 4 KiB pages and cannot mount EROFS with a larger block size; mkfs.erofs defaults to the HOST page
+# size (16 KiB on Apple Silicon), which produced an odm that bootlooped the phone. Pin it.
+mkfs.erofs --quiet -b4096 --tar=f -zlz4hc,12 -T 1230768000 "$OUT" "$W/odm.tar"
 echo "wrote $OUT"; sha256sum "$OUT"
