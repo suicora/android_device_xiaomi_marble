@@ -71,3 +71,11 @@ PRODUCT_PRODUCT_PROPERTIES += \
 # not, so no activity resolved smsto: and SMS could not be composed. frameworks config_defaultSms is
 # com.android.messaging, so this module also becomes the default SMS role holder. Nothing else is added.
 PRODUCT_PACKAGES += messaging
+
+# Suicora boot animation (owner-provided finished design, used byte-for-byte: 1080x2400, 30 fps, STORED entries as
+# Android requires, part0 plays once, part1 loops until boot completes so it adds no delay).
+# A17 BootAnimation::findBootAnimationFile tries /apex/com.android.bootanimation/etc, then /product/media (this file),
+# /oem/media, /system/media. This build has no APEX copy and no /system/media zip, so /product/media is the one that is found.
+# ro.boot.theme is unset, so the -dark variant is not requested. Do not recompress or edit the zip.
+PRODUCT_COPY_FILES += \
+    device/xiaomi/marble/bootanimation/bootanimation.zip:$(TARGET_COPY_OUT_PRODUCT)/media/bootanimation.zip

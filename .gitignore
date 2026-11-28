@@ -1,3 +1,6 @@
 stock/
 *.img
 *.zip
+
+# The owner-provided Suicora boot animation is our own artwork, not a stock payload: keep it tracked.
+!bootanimation/bootanimation.zip
