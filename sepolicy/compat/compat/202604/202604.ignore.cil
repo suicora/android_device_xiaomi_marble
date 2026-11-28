@@ -1,0 +1,10 @@
+;; Suicora: new public types of the system_ext policy (device/qcom/sepolicy/generic/public) that exist only in the
+;; current (202604) policy and have no analogue in older vendor policies, so they are not mapped to older types.
+;; Same mechanism and format as AOSP system/sepolicy/private/compat/<ver>/<ver>.ignore.cil. Needed for the
+;; treble_sepolicy_tests (TestNoUnmappedNewTypes).
+(type new_objects)
+(typeattribute new_objects)
+(typeattributeset new_objects
+  ( new_objects
+    vendor_gppservice
+  ))
