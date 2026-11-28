@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0
+# Key layout for the Goodix under-display fingerprint sensor's uinput device ("uinput-goodix", vendor 0x0666 product 0x0888,
+# /dev/input/eventN, N varies between boots) on the POCO F5 (marble / marblein).
+#
+# Why: without a device-specific layout InputReader falls back to /system/usr/keylayout/Generic.kl, which maps scan code 353
+# (KEY_SELECT) to DPAD_CENTER. The sensor emits KEY_SELECT around a fingerprint unlock; that key press reached Launcher3, which
+# launched whichever Home icon was focused (evidence: KEY_SELECT from event5, then the focused Phone dock shortcut opened ~14 ms
+# after the key release, with no touch contact).
+#
+# Lookup (frameworks/native/libs/input/InputDevice.cpp): Vendor_0666_Product_0888.kl, then the device name, "uinput-goodix.kl",
+# searched in /product/usr, /system_ext/usr, /odm/usr, /vendor/usr and /system/usr (keylayout/). This file is installed to
+# /system_ext/usr/keylayout and is found by name, so it applies to this device only; Generic.kl stays untouched for every other device.
+#
+# Content: exactly the keys the device declares (getevent -p: UP LEFT RIGHT DOWN VOLUMEDOWN VOLUMEUP POWER MENU BACK CAMERA CHAT
+# SEARCH BTN_C SELECT), mapped as Generic.kl maps them, EXCEPT scan code 353, which is left unmapped so the event is dropped by
+# the key layout. CHAT (216) is unmapped in Generic.kl too. Fingerprint enrollment, authentication and unlock go through the
+# fingerprint HAL and do not use these key events.
+
+key 103   DPAD_UP
+key 105   DPAD_LEFT
+key 106   DPAD_RIGHT
+key 108   DPAD_DOWN
+key 114   VOLUME_DOWN
+key 115   VOLUME_UP
+key 116   POWER
+key 139   MENU
+key 158   BACK
+key 212   CAMERA
+key 217   SEARCH
+key 306   BUTTON_C
+# key 353 (KEY_SELECT, Generic.kl: DPAD_CENTER) is deliberately NOT mapped for this device.

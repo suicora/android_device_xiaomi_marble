@@ -105,3 +105,9 @@ PRODUCT_PRODUCT_PROPERTIES += \
     bluetooth.profile.pan.nap.enabled=true \
     bluetooth.profile.pan.panu.enabled=true \
     bluetooth.profile.pbap.server.enabled=true
+
+# Goodix fingerprint sensor input device ("uinput-goodix"): device-specific key layout that leaves KEY_SELECT (353) unmapped, so the
+# sensor's key press no longer becomes DPAD_CENTER and activates the focused Launcher3 icon after an unlock. Found by device name
+# in /system_ext/usr/keylayout; Generic.kl is unchanged. See keylayout/uinput-goodix.kl.
+PRODUCT_COPY_FILES += \
+    device/xiaomi/marble/keylayout/uinput-goodix.kl:$(TARGET_COPY_OUT_SYSTEM_EXT)/usr/keylayout/uinput-goodix.kl
