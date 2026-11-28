@@ -1,40 +1,39 @@
 #!/bin/bash
 # Suicora: adapted from MIRACLO-Project/android_device_xiaomi_marble@61e96181d1 fetch-stock.sh
-# (SPDX Apache-2.0, SPDX-FileCopyrightText: MIRACLO). Changes: stock camera and perf libraries removed.
+# (SPDX Apache-2.0, SPDX-FileCopyrightText: MIRACLO). Changes: stock camera and perf libraries removed,
+# dependency-free extractor, firmware never extracted, full-inventory verification.
 #
 # SPDX-FileCopyrightText: MIRACLO
 # SPDX-License-Identifier: Apache-2.0
 #
-# Downloads Xiaomi's official HyperOS update for the POCO F5 and extracts what
-# MIRACLO runs unchanged: the vendor, odm, vendor_dlkm, vendor_boot and dtbo
-# images, Google's GKI boot image (and its kernel), and the Qualcomm system
-# components listed in Android.bp. Xiaomi's files are never stored in git.
+# EMERGENCY FALLBACK. The first build uses the stock/ directory that was extracted and verified on the owner's
+# computer and uploaded (see BUILD.md); this script is only for rebuilding that directory from Xiaomi's OTA.
+# It refuses to run unless you ask for it explicitly, and it accepts its own result only if every produced file
+# matches the checksum list of the verified set:
 #
-# Run from the top of the source tree after building the host tools once:
-#   m fsck.erofs   (only if fsck.erofs is not already installed)
-#   device/xiaomi/marble/fetch-stock.sh
-# To use an update zip you already have: STOCK_LOCAL_ZIP=/path/to/zip ...
-# To skip firmware partitions (we never flash them): SKIP_FIRMWARE=1
+#   ALLOW_FALLBACK_FETCH=1 STOCK_SUMS=/path/to/stock-SHA256SUMS device/xiaomi/marble/fetch-stock.sh
+#   (optional) STOCK_LOCAL_ZIP=/path/to/the/OTA.zip to avoid the download
+#
+# Needs a host `fsck.erofs` (distro package erofs-utils, or `m fsck.erofs` after `lunch` of a real target).
 
-set -e
+set -euo pipefail
+
+[ "${ALLOW_FALLBACK_FETCH:-0}" = 1 ] || { echo "fetch-stock.sh is an emergency fallback; read its header. Set ALLOW_FALLBACK_FETCH=1 to run it." >&2; exit 2; }
+: "${STOCK_SUMS:?STOCK_SUMS must point to the verified stock-SHA256SUMS file}"
+[ -f "${STOCK_SUMS}" ] || { echo "STOCK_SUMS file not found: ${STOCK_SUMS}" >&2; exit 2; }
 
 STOCK_VERSION="OS3.0.4.0.VMRMIXM"
 STOCK_ZIP="marble_global-ota_full-OS3.0.4.0.VMRMIXM-user-15.0-38f732ce3d.zip"
 STOCK_URL="https://cdnorg.d.miui.com/${STOCK_VERSION}/${STOCK_ZIP}"
+STOCK_SHA256="2f43fa4f62137c4fa9cfc2148532f7a051d4ff503c91cbb5c0e3d0d0a985aa09"
 
-TOP="$(pwd)"
-DEVICE_DIR="${TOP}/device/xiaomi/marble"
+DEVICE_DIR="$(cd "$(dirname "$0")" && pwd)"
 OUT_DIR="${DEVICE_DIR}/stock"
-WORK_DIR="${OUT_DIR}/.work"
-FSCK_EROFS="$(command -v fsck.erofs || echo ${TOP}/out/host/linux-x86/bin/fsck.erofs)"
+WORK_DIR="${DEVICE_DIR}/.stock-work"
+FSCK_EROFS="$(command -v fsck.erofs || echo "${ANDROID_BUILD_TOP:-$PWD}/out/host/linux-x86/bin/fsck.erofs")"
 PAYLOAD_EXTRACT="${DEVICE_DIR}/tools/payload_extract.py"
-
-if [ ! -x "${FSCK_EROFS}" ]; then
-    echo "fsck.erofs missing; build it once: m fsck.erofs" >&2
-    exit 1
-fi
-
-mkdir -p "${WORK_DIR}"
+IKCONFIG="${DEVICE_DIR}/tools/extract_ikconfig.py"
+[ -x "${FSCK_EROFS}" ] || { echo "fsck.erofs not found (install erofs-utils or run: m fsck.erofs)" >&2; exit 1; }
 
 # Qualcomm system components taken from the stock system_ext (see Android.bp).
 SYSTEM_EXT_FILES="
@@ -50,72 +49,63 @@ SYSTEM_EXT_FILES="
     etc/sysconfig/qti_telephony_system_packages_config.xml
 "
 
-# Partitions MIRACLO builds itself, or that are not firmware; everything else in the stock
-# update is firmware (bootloader, modem, DSP, TrustZone...) and ships in the release.
-NOT_FIRMWARE="system system_ext product odm vendor vendor_dlkm system_dlkm mi_ext vbmeta vbmeta_system boot vendor_boot dtbo init_boot recovery"
-
-have_all() {
-    [ -f "${OUT_DIR}/VERSION" ] && [ "$(cat "${OUT_DIR}/VERSION")" = "${STOCK_VERSION}" ] || return 1
-    [ -f "${OUT_DIR}/fstab.qcom" ] || return 1
-    [ -f "${OUT_DIR}/firmware/.done" ] || return 1
-    for f in ${SYSTEM_EXT_FILES}; do
-        [ -f "${OUT_DIR}/system_ext/${f}" ] || return 1
-    done
-    return 0
+# The complete inventory check: the set of files must be EXACTLY the verified set, and every hash must match.
+verify_inventory() { # dir
+    local d="$1" listed found
+    listed=$(awk '{print $2}' "${STOCK_SUMS}" | sort)
+    found=$(cd "${d}" && find . -type f | sort)
+    [ "${listed}" = "${found}" ] || { echo "INVENTORY MISMATCH between ${d} and ${STOCK_SUMS}:" >&2
+        diff <(echo "${listed}") <(echo "${found}") >&2 || true; return 1; }
+    (cd "${d}" && sha256sum --quiet -c "${STOCK_SUMS}")
 }
 
-if have_all; then
-    echo "Stock images for ${STOCK_VERSION} are already there."
+if [ -d "${OUT_DIR}" ] && verify_inventory "${OUT_DIR}" 2>/dev/null; then
+    echo "stock/ already matches the verified inventory; nothing to do."
     exit 0
 fi
 
-if [ -n "${STOCK_LOCAL_ZIP}" ] && [ -f "${STOCK_LOCAL_ZIP}" ]; then
-    echo "Using ${STOCK_LOCAL_ZIP}"
-    ln -sf "$(realpath "${STOCK_LOCAL_ZIP}")" "${WORK_DIR}/${STOCK_ZIP}"
+rm -rf "${WORK_DIR}"; mkdir -p "${WORK_DIR}/new"          # always build into a fresh directory: no stale files
+if [ -n "${STOCK_LOCAL_ZIP:-}" ]; then
+    [ -f "${STOCK_LOCAL_ZIP}" ] || { echo "STOCK_LOCAL_ZIP given but not found: ${STOCK_LOCAL_ZIP}" >&2; exit 1; }
+    ZIP="$(realpath "${STOCK_LOCAL_ZIP}")"
 else
+    ZIP="${WORK_DIR}/${STOCK_ZIP}"
     echo "Downloading ${STOCK_VERSION} from Xiaomi..."
-    wget -c -q --show-progress -O "${WORK_DIR}/${STOCK_ZIP}" "${STOCK_URL}"
+    curl -fL --retry 3 -C - -o "${ZIP}" "${STOCK_URL}"
 fi
+echo "Checking SHA-256 of the OTA..."
+[ "$(sha256sum < "${ZIP}" | cut -d" " -f1)" = "${STOCK_SHA256}" ] || { echo "OTA SHA-256 mismatch" >&2; exit 1; }
 
-STOCK_MD5="38f732ce3d3c8724cd0441d663d17b7c"   # published by Xiaomi updates tracker (global OS3.0.4.0.VMRMIXM recovery OTA)
-echo "Checking md5 of ${STOCK_ZIP}..."
-[ "$(md5sum "${WORK_DIR}/${STOCK_ZIP}" | cut -d" " -f1)" = "${STOCK_MD5}" ] || { echo "MD5 MISMATCH: refusing to continue" >&2; exit 1; }
-echo "Extracting partitions with our own extractor (sha256-verified per partition)..."
-python3 -I "${PAYLOAD_EXTRACT}" "${WORK_DIR}/${STOCK_ZIP}" "${OUT_DIR}" \
-    boot vendor_boot dtbo vendor odm vendor_dlkm vbmeta vbmeta_system
-python3 -I "${PAYLOAD_EXTRACT}" "${WORK_DIR}/${STOCK_ZIP}" "${WORK_DIR}" system_ext
-
-mkdir -p "${OUT_DIR}/firmware"
-if [ "${SKIP_FIRMWARE:-0}" = 1 ]; then
-    # We never flash firmware (abl/xbl/modem...). They only matter for an OTA zip, not for the .img flash set.
-    echo "SKIPPED by SKIP_FIRMWARE=1: firmware partitions are not part of the Suicora flash set" > "${OUT_DIR}/firmware/.done"
-    echo "Firmware extraction skipped (SKIP_FIRMWARE=1)."
-else
-    echo "Taking the firmware (bootloader, modem, DSP...)..."
-    mkdir -p "${WORK_DIR}/all" "${OUT_DIR}/firmware"
-    rm -f "${OUT_DIR}/firmware/"*.img
-    python3 -I "${PAYLOAD_EXTRACT}" "${WORK_DIR}/${STOCK_ZIP}" "${WORK_DIR}/all"   # no names = list; firmware extracted below
-    FW=$(python3 -I "${PAYLOAD_EXTRACT}" "${WORK_DIR}/${STOCK_ZIP}" "${WORK_DIR}/all" | awk '{print $1}' | grep -v -x -E "$(echo ${NOT_FIRMWARE} | tr " " "|")")
-    python3 -I "${PAYLOAD_EXTRACT}" "${WORK_DIR}/${STOCK_ZIP}" "${WORK_DIR}/all" ${FW}
-    for img in "${WORK_DIR}/all/"*.img; do
-        name="$(basename "${img}" .img)"
-        case " ${NOT_FIRMWARE} " in *" ${name} "*) continue ;; esac
-        mv "${img}" "${OUT_DIR}/firmware/${name}.img"
-    done
-    ls "${OUT_DIR}/firmware" | sed 's/^/   firmware: /'
-    touch "${OUT_DIR}/firmware/.done"
-fi
+NEW="${WORK_DIR}/new"
+echo "Extracting partitions with our own extractor (size + sha256 checked per partition)..."
+python3 -I "${PAYLOAD_EXTRACT}" "${ZIP}" "${NEW}" boot vendor_boot dtbo vendor odm vendor_dlkm vbmeta vbmeta_system
+python3 -I "${PAYLOAD_EXTRACT}" "${ZIP}" "${WORK_DIR}" system_ext
 
 echo "Taking the Qualcomm system components out of system_ext..."
 "${FSCK_EROFS}" --extract="${WORK_DIR}/system_ext" "${WORK_DIR}/system_ext.img" > /dev/null
 for f in ${SYSTEM_EXT_FILES}; do
-    install -D -m 0644 "${WORK_DIR}/system_ext/${f}" "${OUT_DIR}/system_ext/${f}"
+    install -D -m 0644 "${WORK_DIR}/system_ext/${f}" "${NEW}/system_ext/${f}"
 done
 
-echo "Taking the vendor fstab (used by the recovery)..."
-"${FSCK_EROFS}" --extract="${WORK_DIR}/vendor" "${OUT_DIR}/vendor.img" > /dev/null
-install -m 0644 "${WORK_DIR}/vendor/etc/fstab.qcom" "${OUT_DIR}/fstab.qcom"
+echo "Taking the vendor fstab and the VINTF inputs of the vendor and odm images..."
+"${FSCK_EROFS}" --extract="${WORK_DIR}/vendor" "${NEW}/vendor.img" > /dev/null
+"${FSCK_EROFS}" --extract="${WORK_DIR}/odm" "${NEW}/odm.img" > /dev/null
+install -m 0644 "${WORK_DIR}/vendor/etc/fstab.qcom" "${NEW}/fstab.qcom"
+mkdir -p "${NEW}/vintf/vendor/etc" "${NEW}/vintf/odm/etc"
+cp -a "${WORK_DIR}/vendor/etc/vintf" "${NEW}/vintf/vendor/etc/"
+cp -a "${WORK_DIR}/odm/etc/vintf" "${NEW}/vintf/odm/etc/"
+cp "${WORK_DIR}/vendor/build.prop" "${NEW}/vintf/vendor/build.prop"
+cp "${WORK_DIR}/odm/etc/build.prop" "${NEW}/vintf/odm/build.prop"
+python3 -I "${IKCONFIG}" "${NEW}/boot.img" "${NEW}/vintf/kernel.config" "${NEW}/vintf/kernel-release"
 
-echo "${STOCK_VERSION}" > "${OUT_DIR}/VERSION"
-rm -rf "${WORK_DIR}"
-echo "Done: stock images for ${STOCK_VERSION} are in device/xiaomi/marble/stock"
+# Markers (firmware partitions are never part of the Suicora flash set).
+mkdir -p "${NEW}/firmware"
+echo "SKIPPED by SKIP_FIRMWARE=1: firmware partitions are not part of the Suicora flash set" > "${NEW}/firmware/.done"
+echo "${STOCK_VERSION}" > "${NEW}/VERSION"
+
+echo "Verifying the new set against the verified inventory..."
+verify_inventory "${NEW}" || { echo "NEW stock set does NOT match the verified inventory; stock/ left untouched." >&2; exit 1; }
+rm -rf "${OUT_DIR}.old" && { [ ! -e "${OUT_DIR}" ] || mv "${OUT_DIR}" "${OUT_DIR}.old"; }
+mv "${NEW}" "${OUT_DIR}"
+rm -rf "${WORK_DIR}" "${OUT_DIR}.old"
+echo "Done: stock/ for ${STOCK_VERSION} matches the verified inventory."
