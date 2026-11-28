@@ -66,3 +66,8 @@ PRODUCT_PACKAGES += marble_display_id_4630946370515662722 marble_display_id_4630
 PRODUCT_PRODUCT_PROPERTIES += \
     ro.config.media_vol_steps=15 \
     ro.config.media_vol_default=10
+
+# Default SMS/MMS application. AOSP's own product makefiles include it (aosp_product.mk), the minimal Suicora product did
+# not, so no activity resolved smsto: and SMS could not be composed. frameworks config_defaultSms is
+# com.android.messaging, so this module also becomes the default SMS role holder. Nothing else is added.
+PRODUCT_PACKAGES += messaging
