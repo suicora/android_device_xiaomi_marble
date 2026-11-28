@@ -11,4 +11,7 @@
     <!-- Screen corner radius of the marble panel. -->
     <dimen name="rounded_corner_radius_top">70.0px</dimen>
     <dimen name="rounded_corner_radius_bottom">70.0px</dimen>
+    <!-- Keeps status bar content (clock, icons) clear of the 70 px rounded corners. SystemUI's
+         rounded_corner_content_padding is a reference to this framework dimen. LineageOS, Evolution X and AOSPA all use 47 px for marble. -->
+    <dimen name="rounded_corner_content_padding">47px</dimen>
 </resources>
