@@ -304,4 +304,13 @@
     <!-- Double tap to wake: PowerManagerService only reads the setting and the Settings switch only appears when this
          is true. The panel does the work (see init.marble.suicora.rc, persist.sys.double_tap_wake). -->
     <bool name="config_supportDoubleTapWake">true</bool>
+    <!-- Wired headset detection through the input switch devices (the phone exposes "Headset Jack" with SW_HEADPHONE_INSERT).
+         AOSP's default reads extcon names in sysfs, which SELinux denies system_server. Same value LineageOS uses for marble. -->
+    <bool name="config_useDevInputEventForAudioJack">true</bool>
+
+    <!-- Battery overheat shutdown at 58.0 C (tenths of a degree); AOSP's default is 68.0 C. LineageOS marble value. -->
+    <integer name="config_shutdownBatteryTemperature">580</integer>
+
+    <!-- AMOLED panel: let SystemUI shift static elements to limit burn-in. LineageOS marble value. -->
+    <bool name="config_enableBurnInProtection">true</bool>
 </resources>
