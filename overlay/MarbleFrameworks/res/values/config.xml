@@ -300,4 +300,8 @@
     <!-- Double tap to sleep on the lock screen and the launcher: platform feature (SystemUI + Launcher3, flag
          double_tap_to_sleep enabled in build/release cp2a) with a switch in Settings > System > Gestures. -->
     <bool name="config_supportDoubleTapSleep">true</bool>
+
+    <!-- Double tap to wake: PowerManagerService only reads the setting and the Settings switch only appears when this
+         is true. The panel does the work (see init.marble.suicora.rc, persist.sys.double_tap_wake). -->
+    <bool name="config_supportDoubleTapWake">true</bool>
 </resources>

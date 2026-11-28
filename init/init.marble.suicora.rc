@@ -20,3 +20,13 @@
 on init && property:ro.boot.hwc=IN
     stop secureelement-hal_1_2
     stop nqnfc_2_0_hal_service
+
+# Double tap to wake. The stock Power HAL ignores the framework's DOUBLE_TAP_TO_WAKE mode; the Goodix touch driver has
+# its own switch. Measured on the phone (getevent /dev/input/event7): with goodix_ts_double_tap = enabled a double tap on
+# the dark screen emits KEY_WAKEUP, which Android already handles as a wake key. PowerManagerService publishes the
+# Settings switch as persist.sys.double_tap_wake (system_server cannot write sysfs, init can).
+on property:persist.sys.double_tap_wake=1
+    write /sys/devices/platform/goodix_ts.0/goodix_ts_double_tap 1
+
+on property:persist.sys.double_tap_wake=0
+    write /sys/devices/platform/goodix_ts.0/goodix_ts_double_tap 0
