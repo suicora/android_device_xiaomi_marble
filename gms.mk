@@ -32,6 +32,7 @@ PRODUCT_PACKAGES += \
     Phonesky \
     GoogleServicesFramework \
     FilesPrebuilt \
+    LatinIMEGooglePrebuilt \
     PartnerSetupPrebuilt \
     ConfigUpdater
 
