@@ -11,9 +11,10 @@
 # components listed in Android.bp. Xiaomi's files are never stored in git.
 #
 # Run from the top of the source tree after building the host tools once:
-#   m ota_extractor fsck.erofs
+#   m fsck.erofs   (only if fsck.erofs is not already installed)
 #   device/xiaomi/marble/fetch-stock.sh
 # To use an update zip you already have: STOCK_LOCAL_ZIP=/path/to/zip ...
+# To skip firmware partitions (we never flash them): SKIP_FIRMWARE=1
 
 set -e
 
@@ -27,7 +28,6 @@ OUT_DIR="${DEVICE_DIR}/stock"
 WORK_DIR="${OUT_DIR}/.work"
 FSCK_EROFS="$(command -v fsck.erofs || echo ${TOP}/out/host/linux-x86/bin/fsck.erofs)"
 PAYLOAD_EXTRACT="${DEVICE_DIR}/tools/payload_extract.py"
-UNPACK_BOOTIMG="${TOP}/system/tools/mkbootimg/unpack_bootimg.py"
 
 if [ ! -x "${FSCK_EROFS}" ]; then
     echo "fsck.erofs missing; build it once: m fsck.erofs" >&2
@@ -85,23 +85,26 @@ python3 -I "${PAYLOAD_EXTRACT}" "${WORK_DIR}/${STOCK_ZIP}" "${OUT_DIR}" \
     boot vendor_boot dtbo vendor odm vendor_dlkm vbmeta vbmeta_system
 python3 -I "${PAYLOAD_EXTRACT}" "${WORK_DIR}/${STOCK_ZIP}" "${WORK_DIR}" system_ext
 
-echo "Taking the firmware (bootloader, modem, DSP...)..."
-mkdir -p "${WORK_DIR}/all" "${OUT_DIR}/firmware"
-rm -f "${OUT_DIR}/firmware/"*.img
-python3 -I "${PAYLOAD_EXTRACT}" "${WORK_DIR}/${STOCK_ZIP}" "${WORK_DIR}/all"   # no names = list; firmware extracted below
-FW=$(python3 -I "${PAYLOAD_EXTRACT}" "${WORK_DIR}/${STOCK_ZIP}" "${WORK_DIR}/all" | awk '{print $1}' | grep -v -x -E "$(echo ${NOT_FIRMWARE} | tr " " "|")")
-python3 -I "${PAYLOAD_EXTRACT}" "${WORK_DIR}/${STOCK_ZIP}" "${WORK_DIR}/all" ${FW}
-for img in "${WORK_DIR}/all/"*.img; do
-    name="$(basename "${img}" .img)"
-    case " ${NOT_FIRMWARE} " in *" ${name} "*) continue ;; esac
-    mv "${img}" "${OUT_DIR}/firmware/${name}.img"
-done
-ls "${OUT_DIR}/firmware" | sed 's/^/   firmware: /'
-touch "${OUT_DIR}/firmware/.done"
-
-echo "Taking the kernel out of boot.img..."
-python3 "${UNPACK_BOOTIMG}" --boot_img "${OUT_DIR}/boot.img" --out "${WORK_DIR}/boot" > /dev/null
-cp "${WORK_DIR}/boot/kernel" "${OUT_DIR}/kernel"
+mkdir -p "${OUT_DIR}/firmware"
+if [ "${SKIP_FIRMWARE:-0}" = 1 ]; then
+    # We never flash firmware (abl/xbl/modem...). They only matter for an OTA zip, not for the .img flash set.
+    echo "SKIPPED by SKIP_FIRMWARE=1: firmware partitions are not part of the Suicora flash set" > "${OUT_DIR}/firmware/.done"
+    echo "Firmware extraction skipped (SKIP_FIRMWARE=1)."
+else
+    echo "Taking the firmware (bootloader, modem, DSP...)..."
+    mkdir -p "${WORK_DIR}/all" "${OUT_DIR}/firmware"
+    rm -f "${OUT_DIR}/firmware/"*.img
+    python3 -I "${PAYLOAD_EXTRACT}" "${WORK_DIR}/${STOCK_ZIP}" "${WORK_DIR}/all"   # no names = list; firmware extracted below
+    FW=$(python3 -I "${PAYLOAD_EXTRACT}" "${WORK_DIR}/${STOCK_ZIP}" "${WORK_DIR}/all" | awk '{print $1}' | grep -v -x -E "$(echo ${NOT_FIRMWARE} | tr " " "|")")
+    python3 -I "${PAYLOAD_EXTRACT}" "${WORK_DIR}/${STOCK_ZIP}" "${WORK_DIR}/all" ${FW}
+    for img in "${WORK_DIR}/all/"*.img; do
+        name="$(basename "${img}" .img)"
+        case " ${NOT_FIRMWARE} " in *" ${name} "*) continue ;; esac
+        mv "${img}" "${OUT_DIR}/firmware/${name}.img"
+    done
+    ls "${OUT_DIR}/firmware" | sed 's/^/   firmware: /'
+    touch "${OUT_DIR}/firmware/.done"
+fi
 
 echo "Taking the Qualcomm system components out of system_ext..."
 "${FSCK_EROFS}" --extract="${WORK_DIR}/system_ext" "${WORK_DIR}/system_ext.img" > /dev/null
