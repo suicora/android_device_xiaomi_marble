@@ -128,3 +128,14 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PRODUCT_PROPERTIES += \
     ro.media.xml_variant.codecs=_ukee_vendor \
     ro.media.xml_variant.codecs_performance=_ukee_vendor
+
+# MIUI Camera (Evolution X pins, imported by suicora scripts/import-miuicamera.sh; replaces AOSP Camera2).
+# Its BoardConfig is deliberately not included: it adds vendor sepolicy for every platform_app, and the stock vendor
+# policy is not rebuilt. Its system properties are set here instead.
+$(call inherit-product, device/xiaomi/miuicamera-marble/device.mk)
+PRODUCT_SYSTEM_PROPERTIES += \
+    ro.com.google.lens.oem_camera_package=com.android.camera \
+    persist.vendor.camera.privapp.list=com.android.camera \
+    ro.miui.notch=1 \
+    ro.miui.ui.version.code=816 \
+    ro.miui.ui.version.name=V816
